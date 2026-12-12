@@ -4,6 +4,7 @@ interface Env {
   AZURE_SPEECH_KEY: string;
   AZURE_SPEECH_REGION: string;
   ALLOWED_ORIGIN?: string;
+  SPEECH_ENABLED?: string;
   SYNTHESIS_LIMITER: { limit(options: { key: string }): Promise<{ success: boolean }> };
   SPEECH_QUOTA: DurableObjectNamespace;
 }
@@ -196,6 +197,8 @@ export default {
     } catch {
       return Response.json({ error: 'El control de consumo no está disponible temporalmente.' }, { status: 503, headers });
     }
+
+    if (env.SPEECH_ENABLED === 'false') return Response.json({ error: 'El servicio de voz está pausado temporalmente.' }, { status: 503, headers });
 
     if (!env.AZURE_SPEECH_KEY || !env.AZURE_SPEECH_REGION) return Response.json({ error: 'El servicio de voz no está configurado.' }, { status: 503, headers });
 
