@@ -2,6 +2,7 @@ interface Env {
   AZURE_SPEECH_KEY: string;
   AZURE_SPEECH_REGION: string;
   ALLOWED_ORIGIN?: string;
+  SYNTHESIS_LIMITER: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
 const MAX_TEXT_LENGTH = 2500;
@@ -69,6 +70,15 @@ export default {
     }
     if (request.method !== 'POST') return Response.json({ error: 'Usa POST para sintetizar voz.' }, { status: 405, headers });
     if (!isAllowedOrigin) return Response.json({ error: 'Origen no permitido.' }, { status: 403, headers });
+
+    const clientIp = request.headers.get('CF-Connecting-IP') ?? 'local-development';
+    try {
+      const rateLimit = await env.SYNTHESIS_LIMITER.limit({ key: clientIp });
+      if (!rateLimit.success) return Response.json({ error: 'Límite de solicitudes alcanzado. Intenta de nuevo en un minuto.' }, { status: 429, headers });
+    } catch {
+      return Response.json({ error: 'El control de consumo no está disponible temporalmente.' }, { status: 503, headers });
+    }
+
     if (!env.AZURE_SPEECH_KEY || !env.AZURE_SPEECH_REGION) return Response.json({ error: 'El servicio de voz no está configurado.' }, { status: 503, headers });
 
     const contentLength = Number(request.headers.get('Content-Length') ?? 0);
