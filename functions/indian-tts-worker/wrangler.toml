@@ -7,7 +7,7 @@ ALLOWED_ORIGIN = "https://horaciosalvatierrag-cell.github.io,http://localhost:30
 
 [[ratelimits]]
 name = "SYNTHESIS_LIMITER"
-namespace_id = "1261212"
+namespace_id = "2026121201"
 simple = { limit = 30, period = 60 }
 
 [[durable_objects.bindings]]
