@@ -42,9 +42,12 @@
           document.documentElement.setAttribute("data-theme", theme);
         }
 
+        let parentOrigin = "";
         if (isInIframe) {
-          // 监听父窗口主动推送的主题消息
+          try { parentOrigin = document.referrer ? new URL(document.referrer).origin : ""; } catch (e) { parentOrigin = ""; }
+          // Only accept theme messages from the embedding document's referrer origin.
           window.addEventListener("message", function (event) {
+            if (!parentOrigin || event.origin !== parentOrigin) return;
             if (event.data && typeof event.data.theme === "string") {
               const theme = event.data.theme;
               if (theme === "light" || theme === "dark") {
@@ -61,6 +64,8 @@
       <script>
       (function () {
         if (window.self === window.top) return;
+        var parentOrigin = "";
+        try { parentOrigin = document.referrer ? new URL(document.referrer).origin : ""; } catch (e) { parentOrigin = ""; }
         var reported = {};
         window.addEventListener("error", function (event) {
           // 资源加载失败的 error 事件没有 message，此处仅上报 JS 运行时错误
@@ -70,6 +75,7 @@
           if (reported[key]) return; // 相同错误只上报一次，避免渲染循环刷屏
           reported[key] = true;
           try {
+            if (!parentOrigin) return;
             window.parent.postMessage(
               {
                 type: "sandbox-runtime-error",
@@ -84,7 +90,7 @@
                       : ""
                 }
               },
-              "*"
+              parentOrigin
             );
           } catch (e) {
             /* 上报失败不影响页面运行 */
