@@ -27,6 +27,6 @@ This branch contains security-only changes. The curriculum, learner progress for
 - The per-IP limits may affect users behind a shared NAT; adjust only after reviewing real usage. Global quotas are the hard application-level ceiling for billable text characters.
 
 ## Validation
-- Static checks: no wildcard `postMessage` target remains; incoming iframe messages are origin-checked; Worker checks the rate-limit binding before contacting Azure.
+- Static source/config checks: no wildcard `postMessage` target remains; incoming iframe messages are origin-checked; rate-limit and Durable Object bindings are declared; per-IP and global daily/monthly quotas are enforced atomically before Azure; quota failures fail closed; emergency kill switch is present.
 - Runtime build, Wrangler validation, and live Cloudflare/Azure integration tests remain pending.
 - No production deployment or Azure secret change was performed.
