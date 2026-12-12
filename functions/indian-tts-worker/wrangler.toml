@@ -9,3 +9,11 @@ ALLOWED_ORIGIN = "https://horaciosalvatierrag-cell.github.io,http://localhost:30
 name = "SYNTHESIS_LIMITER"
 namespace_id = "1261212"
 simple = { limit = 30, period = 60 }
+
+[[durable_objects.bindings]]
+name = "SPEECH_QUOTA"
+class_name = "SpeechQuota"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SpeechQuota"]
